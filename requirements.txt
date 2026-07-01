@@ -1,0 +1,24 @@
+# GrowWell dependencies
+# Install with: pip install -r requirements.txt
+
+# ── Core framework ────────────────────────────────────────────
+google-adk>=0.5.0           # Agent Development Kit — session management, runner
+google-genai>=0.8.0         # Gemini SDK for LLM calls (replaces deprecated google-generativeai)
+
+# ── Data validation ───────────────────────────────────────────
+pydantic>=2.7.0             # Typed inter-agent contracts and schema validation
+
+# ── API layer ─────────────────────────────────────────────────
+fastapi>=0.111.0            # REST API wrapper
+uvicorn[standard]>=0.29.0   # ASGI server for FastAPI
+
+# ── HTTP client (MCP / USDA API calls) ───────────────────────
+httpx>=0.27.0               # Async HTTP client used by MCP server
+
+# ── Configuration ─────────────────────────────────────────────
+python-dotenv>=1.0.0        # Load .env into os.environ
+
+# ── Testing ───────────────────────────────────────────────────
+pytest>=8.2.0               # Test runner
+pytest-asyncio>=0.23.0      # Async test support
+pytest-cov>=5.0.0

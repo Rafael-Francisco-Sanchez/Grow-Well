@@ -1,0 +1,403 @@
+{
+  "_meta": {
+    "source": "USDA FoodData Central \u2014 Foundation Foods dataset",
+    "version": "2024-04",
+    "note": "Gram weights per unit for the 50 most common demo foods. Extend as needed.",
+    "units_supported": [
+      "cup",
+      "tablespoon",
+      "teaspoon",
+      "piece",
+      "slice",
+      "bowl",
+      "serving",
+      "ounce"
+    ]
+  },
+  "oatmeal": {
+    "cup": 234.0,
+    "tablespoon": 14.6,
+    "serving": 234.0
+  },
+  "rolled oats": {
+    "cup": 81.0,
+    "tablespoon": 5.1,
+    "serving": 81.0
+  },
+  "banana": {
+    "piece": 118.0,
+    "cup": 150.0
+  },
+  "apple": {
+    "piece": 182.0,
+    "cup": 125.0,
+    "slice": 30.0
+  },
+  "orange": {
+    "piece": 131.0,
+    "cup": 180.0
+  },
+  "strawberry": {
+    "piece": 12.0,
+    "cup": 152.0
+  },
+  "blueberry": {
+    "cup": 148.0,
+    "tablespoon": 9.0
+  },
+  "grape": {
+    "cup": 151.0,
+    "piece": 5.0
+  },
+  "watermelon": {
+    "cup": 152.0,
+    "slice": 280.0,
+    "piece": 280.0
+  },
+  "whole milk": {
+    "cup": 244.0,
+    "tablespoon": 15.2,
+    "ounce": 30.5
+  },
+  "skim milk": {
+    "cup": 245.0,
+    "tablespoon": 15.3
+  },
+  "milk": {
+    "cup": 244.0,
+    "tablespoon": 15.2,
+    "ounce": 30.5
+  },
+  "orange juice": {
+    "cup": 248.0,
+    "ounce": 31.0
+  },
+  "apple juice": {
+    "cup": 248.0,
+    "ounce": 31.0
+  },
+  "yogurt": {
+    "cup": 245.0,
+    "serving": 170.0,
+    "tablespoon": 15.3
+  },
+  "greek yogurt": {
+    "cup": 245.0,
+    "serving": 170.0
+  },
+  "cheese": {
+    "slice": 28.0,
+    "cup": 113.0,
+    "ounce": 28.3
+  },
+  "cheddar cheese": {
+    "slice": 28.0,
+    "ounce": 28.3,
+    "cup": 113.0
+  },
+  "egg": {
+    "piece": 50.0
+  },
+  "eggs": {
+    "piece": 50.0
+  },
+  "chicken breast": {
+    "ounce": 28.3,
+    "piece": 172.0,
+    "serving": 140.0,
+    "cup": 140.0
+  },
+  "chicken": {
+    "ounce": 28.3,
+    "piece": 172.0,
+    "serving": 140.0,
+    "cup": 140.0
+  },
+  "ground beef": {
+    "ounce": 28.3,
+    "cup": 227.0,
+    "serving": 85.0
+  },
+  "beef": {
+    "ounce": 28.3,
+    "serving": 85.0
+  },
+  "tuna": {
+    "ounce": 28.3,
+    "cup": 154.0,
+    "serving": 85.0
+  },
+  "salmon": {
+    "ounce": 28.3,
+    "serving": 140.0,
+    "piece": 140.0
+  },
+  "white rice": {
+    "cup": 186.0,
+    "serving": 186.0,
+    "tablespoon": 11.6
+  },
+  "brown rice": {
+    "cup": 195.0,
+    "serving": 195.0
+  },
+  "rice": {
+    "cup": 186.0,
+    "serving": 186.0
+  },
+  "pasta": {
+    "cup": 140.0,
+    "serving": 140.0,
+    "bowl": 200.0
+  },
+  "spaghetti": {
+    "cup": 140.0,
+    "serving": 140.0
+  },
+  "bread": {
+    "slice": 30.0,
+    "piece": 30.0
+  },
+  "white bread": {
+    "slice": 30.0,
+    "piece": 30.0
+  },
+  "whole wheat bread": {
+    "slice": 32.0,
+    "piece": 32.0
+  },
+  "cereal": {
+    "cup": 30.0,
+    "bowl": 45.0,
+    "serving": 30.0
+  },
+  "corn flakes": {
+    "cup": 28.0,
+    "serving": 28.0
+  },
+  "oat cereal": {
+    "cup": 35.0,
+    "serving": 35.0
+  },
+  "tortilla": {
+    "piece": 45.0,
+    "slice": 45.0
+  },
+  "spinach": {
+    "cup": 30.0,
+    "tablespoon": 1.9
+  },
+  "broccoli": {
+    "cup": 91.0,
+    "piece": 71.0,
+    "serving": 91.0
+  },
+  "carrot": {
+    "piece": 61.0,
+    "cup": 128.0,
+    "tablespoon": 8.0
+  },
+  "sweet potato": {
+    "piece": 130.0,
+    "cup": 200.0
+  },
+  "potato": {
+    "piece": 150.0,
+    "cup": 156.0
+  },
+  "tomato": {
+    "piece": 123.0,
+    "cup": 180.0,
+    "slice": 30.0
+  },
+  "corn": {
+    "cup": 154.0,
+    "piece": 77.0,
+    "tablespoon": 9.6
+  },
+  "peas": {
+    "cup": 145.0,
+    "tablespoon": 9.1
+  },
+  "green beans": {
+    "cup": 110.0,
+    "serving": 110.0
+  },
+  "peanut butter": {
+    "tablespoon": 16.0,
+    "cup": 256.0
+  },
+  "lentils": {
+    "cup": 198.0,
+    "serving": 198.0
+  },
+  "black beans": {
+    "cup": 172.0,
+    "serving": 172.0
+  },
+  "kidney beans": {
+    "cup": 177.0,
+    "serving": 177.0
+  },
+  "almonds": {
+    "ounce": 28.3,
+    "cup": 143.0,
+    "tablespoon": 8.9
+  },
+  "walnuts": {
+    "ounce": 28.3,
+    "cup": 120.0
+  },
+  "butter": {
+    "tablespoon": 14.2,
+    "teaspoon": 4.7
+  },
+  "olive oil": {
+    "tablespoon": 13.5,
+    "teaspoon": 4.5
+  },
+  "sugar": {
+    "tablespoon": 12.5,
+    "teaspoon": 4.2,
+    "cup": 200.0
+  },
+  "avocado": {
+    "piece": 150.0,
+    "cup": 150.0,
+    "tablespoon": 14.4,
+    "slice": 25.0
+  },
+  "mango": {
+    "piece": 336.0,
+    "cup": 165.0,
+    "slice": 30.0
+  },
+  "pineapple": {
+    "cup": 165.0,
+    "slice": 84.0,
+    "piece": 905.0
+  },
+  "kiwi": {
+    "piece": 69.0,
+    "cup": 177.0,
+    "slice": 23.0
+  },
+  "pancake": {
+    "piece": 38.0,
+    "serving": 114.0
+  },
+  "waffle": {
+    "piece": 75.0,
+    "serving": 75.0
+  },
+  "granola": {
+    "cup": 122.0,
+    "tablespoon": 7.6,
+    "serving": 61.0
+  },
+  "muffin": {
+    "piece": 113.0,
+    "serving": 113.0
+  },
+  "tofu": {
+    "cup": 248.0,
+    "ounce": 28.3,
+    "serving": 126.0,
+    "slice": 90.0
+  },
+  "edamame": {
+    "cup": 155.0,
+    "tablespoon": 9.7,
+    "serving": 155.0
+  },
+  "hummus": {
+    "tablespoon": 15.0,
+    "cup": 246.0,
+    "serving": 100.0
+  },
+  "quinoa": {
+    "cup": 185.0,
+    "serving": 185.0,
+    "tablespoon": 11.6
+  },
+  "chocolate milk": {
+    "cup": 250.0,
+    "tablespoon": 15.6,
+    "ounce": 31.3
+  },
+  "cottage cheese": {
+    "cup": 226.0,
+    "tablespoon": 14.1,
+    "serving": 113.0
+  },
+  "cream cheese": {
+    "tablespoon": 14.5,
+    "ounce": 28.3,
+    "cup": 232.0
+  },
+  "sour cream": {
+    "tablespoon": 12.0,
+    "cup": 230.0,
+    "serving": 30.0
+  },
+  "turkey": {
+    "ounce": 28.3,
+    "slice": 28.0,
+    "serving": 85.0,
+    "cup": 140.0
+  },
+  "shrimp": {
+    "ounce": 28.3,
+    "piece": 15.0,
+    "cup": 145.0,
+    "serving": 85.0
+  },
+  "sardine": {
+    "piece": 12.0,
+    "ounce": 28.3,
+    "serving": 85.0
+  },
+  "beef steak": {
+    "ounce": 28.3,
+    "serving": 85.0,
+    "piece": 200.0
+  },
+  "hot dog": {
+    "piece": 57.0,
+    "serving": 57.0
+  },
+  "pizza": {
+    "slice": 107.0,
+    "piece": 107.0,
+    "serving": 107.0
+  },
+  "burger": {
+    "piece": 220.0,
+    "serving": 220.0
+  },
+  "mac and cheese": {
+    "cup": 200.0,
+    "serving": 200.0,
+    "bowl": 300.0
+  },
+  "french fries": {
+    "cup": 117.0,
+    "serving": 117.0,
+    "piece": 8.0
+  },
+  "soup": {
+    "cup": 245.0,
+    "bowl": 490.0,
+    "serving": 245.0
+  },
+  "smoothie": {
+    "cup": 240.0,
+    "serving": 240.0,
+    "ounce": 30.0
+  },
+  "avocado toast": {
+    "slice": 110.0,
+    "piece": 110.0,
+    "serving": 110.0
+  }
+}

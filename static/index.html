@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowWell — AI Nutrition Assistant for Parents</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --primary-light: #e6f7f0;
+            --dark: #0f172a;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            /* Status Colors */
+            --ok: #10b981;
+            --ok-bg: #ecfdf5;
+            --ok-border: #a7f3d0;
+            --low: #f59e0b;
+            --low-bg: #fffbeb;
+            --low-border: #fef3c7;
+            --critical: #ef4444;
+            --critical-bg: #fef2f2;
+            --critical-border: #fecaca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--dark);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .health-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            background-color: #f1f5f9;
+            color: var(--text-light);
+        }
+
+        .health-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            display: inline-block;
+            transition: background-color 0.3s ease;
+        }
+
+        .health-dot.live {
+            background-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            main {
+                grid-template-columns: 1.1fr 1.9fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.02), 0 4px 6px -4px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form styling */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .age-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .age-display {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            background-color: var(--primary-light);
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.85rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Results / Dashboard styling */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .session-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f1f5f9;
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+
+        .session-id {
+            font-family: monospace;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .btn-reset {
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: var(--text-light);
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 5px;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .btn-reset:hover {
+            background-color: #f8fafc;
+            color: var(--critical);
+            border-color: var(--critical-border);
+        }
+
+        /* Progress bars */
+        .nutrient-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 600px) {
+            .nutrient-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .nutrient-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--card-bg);
+        }
+
+        .nutrient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .nutrient-name {
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .status-badge.ok {
+            background-color: var(--ok-bg);
+            color: var(--ok);
+            border: 1px solid var(--ok-border);
+        }
+
+        .status-badge.low {
+            background-color: var(--low-bg);
+            color: var(--low);
+            border: 1px solid var(--low-border);
+        }
+
+        .status-badge.critical {
+            background-color: var(--critical-bg);
+            color: var(--critical);
+            border: 1px solid var(--critical-border);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .progress-bar.ok { background-color: var(--ok); }
+        .progress-bar.low { background-color: var(--low); }
+        .progress-bar.critical { background-color: var(--critical); }
+
+        .nutrient-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        /* Tips & Encouragement Card */
+        .advice-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border: 1px solid #d1fae5;
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .advice-title {
+            color: #065f46;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .advice-text {
+            color: #047857;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .tips-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #065f46;
+            font-size: 0.9rem;
+        }
+
+        .tips-list li::before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: absolute;
+            left: 0.5rem;
+            top: -0.1rem;
+        }
+
+        .encouragement {
+            margin-top: 1rem;
+            font-style: italic;
+            color: #047857;
+            border-top: 1px solid #a7f3d0;
+            padding-top: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        /* Warnings & Errors */
+        .warning-card {
+            background-color: var(--low-bg);
+            border: 1px solid var(--low-border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #92400e;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Meal history timeline */
+        .timeline-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            background-color: var(--card-bg);
+        }
+
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            flex-direction: column;
+            border-left: 3px solid var(--primary);
+            padding-left: 1rem;
+            margin-left: 0.5rem;
+        }
+
+        .timeline-item-desc {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timeline-item-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .placeholder-text {
+            color: var(--text-light);
+            text-align: center;
+            padding: 3rem 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo">🌱 Grow<span>Well</span></a>
+            <div class="health-badge">
+                <span id="healthDot" class="health-dot"></span>
+                <span id="healthText">Checking Status...</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Form Column -->
+        <div class="form-column">
+            <section class="card">
+                <h2>Log Child's Meal</h2>
+                <form id="mealForm">
+                    <div class="form-group">
+                        <label for="mealDescription">What did your child eat?</label>
+                        <textarea id="mealDescription" placeholder="e.g., half a cup of oatmeal with whole milk, a small banana, and a glass of orange juice" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="childAge">Child's Age (Years)</label>
+                        <div class="age-container">
+                            <input type="range" id="childAge" name="childAge" min="2" max="10" value="5" oninput="ageDisplay.innerText = this.value">
+                            <span id="ageDisplay" class="age-display">5</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="sandboxMode" style="width: auto; margin: 0; cursor: pointer;">
+                        <label for="sandboxMode" style="margin: 0; font-size: 0.9rem; font-weight: 500; color: var(--text-light); cursor: pointer;">
+                            ✨ Demo Sandbox Mode (bypass Gemini API quota limits)
+                        </label>
+                    </div>
+
+                    <button type="submit" id="submitBtn">
+                        <span>Analyse Meal</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Grey Divider -->
+            <hr class="hidden" id="timelineDivider" style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
+
+            <!-- Meal History Log -->
+            <div class="timeline-card hidden" id="timelineCard">
+                <h2>🕒 Logged Meals Today</h2>
+                <div class="timeline-list" id="timelineList">
+                    <!-- Dynamic Timeline Items -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Column -->
+        <section class="results-container">
+            <!-- Active Session Details -->
+            <div class="session-info hidden" id="sessionInfo">
+                <div>
+                    <strong>Active Day Session:</strong> <span class="session-id" id="sessionIdDisplay">-</span>
+                </div>
+                <button class="btn-reset" onclick="resetSession()">Start New Day</button>
+            </div>
+
+            <!-- Warnings / Errors container -->
+            <div id="warningContainer" class="hidden"></div>
+
+            <!-- Tips & Recommendations Card -->
+            <div class="advice-card hidden" id="adviceCard">
+                <div class="advice-title">
+                    <span>💡</span> Guidance & Food Options
+                </div>
+                <p class="advice-text" id="adviceSummary"></p>
+                <ul class="tips-list" id="tipsList">
+                    <!-- Dynamic Tips -->
+                </ul>
+                <p class="encouragement" id="encouragementText"></p>
+            </div>
+
+            <!-- Nutritional Gap Dashboard Card -->
+            <div class="card" id="dashboardCard">
+                <h2>📊 Daily Nutrient Gap Analysis</h2>
+                
+                <div id="dashboardPlaceholder" class="placeholder-text">
+                    Log a meal to see your child's daily nutritional breakdown against NIH 2020 RDA targets.
+                </div>
+
+                <div id="nutrientGrid" class="nutrient-grid hidden">
+                    <!-- Dynamic Nutrient Cards -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        // Elements
+        const mealForm = document.getElementById('mealForm');
+        const mealDescription = document.getElementById('mealDescription');
+        const childAge = document.getElementById('childAge');
+        const sandboxMode = document.getElementById('sandboxMode');
+        const submitBtn = document.getElementById('submitBtn');
+        const sessionInfo = document.getElementById('sessionInfo');
+        const sessionIdDisplay = document.getElementById('sessionIdDisplay');
+        const warningContainer = document.getElementById('warningContainer');
+        const dashboardPlaceholder = document.getElementById('dashboardPlaceholder');
+        const nutrientGrid = document.getElementById('nutrientGrid');
+        const adviceCard = document.getElementById('adviceCard');
+        const adviceSummary = document.getElementById('adviceSummary');
+        const tipsList = document.getElementById('tipsList');
+        const encouragementText = document.getElementById('encouragementText');
+        const timelineCard = document.getElementById('timelineCard');
+        const timelineDivider = document.getElementById('timelineDivider');
+        const timelineList = document.getElementById('timelineList');
+        const healthDot = document.getElementById('healthDot');
+        const healthText = document.getElementById('healthText');
+
+        // Targets for 5-10 age band (default mock RDA reference targets)
+        const RDA_TARGETS = {
+            protein_g: 19.0,
+            iron_mg: 10.0,
+            calcium_mg: 1000.0,
+            vitamin_d_mcg: 15.0,
+            fiber_g: 25.0
+        };
+
+        // Mock items for local sandbox testing
+        const MOCK_FOODS = {
+            "egg": {
+                name: "boiled egg",
+                nutrients: { protein_g: 6.3, iron_mg: 0.9, calcium_mg: 28.0, vitamin_d_mcg: 1.1, fiber_g: 0.0 },
+                summary: "An egg is a wonderful source of high-quality protein and vitamin D!",
+                tips: [
+                    "Serve the egg with a slice of whole-grain toast to add fiber.",
+                    "Pair it with some spinach or cooked beans to boost iron.",
+                    "Offer a cup of milk or yogurt to increase calcium."
+                ],
+                encouragement: "Eggs are a fantastic nutritional foundation for growing children."
+            },
+            "oatmeal": {
+                name: "half a cup of oatmeal and a banana",
+                nutrients: { protein_g: 7.1, iron_mg: 1.9, calcium_mg: 36.5, vitamin_d_mcg: 0.0, fiber_g: 11.9 },
+                summary: "We analyzed your child's meal and found some nutrient gaps to address.",
+                tips: [
+                    "Add a boiled egg to breakfast for extra protein.",
+                    "Offer a glass of fortified orange juice or milk to improve calcium and vitamin D.",
+                    "Sprinkle chia seeds or ground flaxseed onto the oatmeal to increase fiber and iron."
+                ],
+                encouragement: "Adding small portions of nutrient-dense foods to their next meal is a great way to close these gaps."
+            },
+            "banana": {
+                name: "a banana",
+                nutrients: { protein_g: 3.9, iron_mg: 1.1, calcium_mg: 22.0, vitamin_d_mcg: 0.0, fiber_g: 9.9 },
+                summary: "Bananas are a great energy booster, but this meal has significant nutrient gaps.",
+                tips: [
+                    "Pair bananas with peanut butter to add protein and healthy fats.",
+                    "Offer milk or yogurt alongside to boost calcium and protein.",
+                    "Log a nutrient-rich lunch to help close the daily gaps."
+                ],
+                encouragement: "Closing nutritional gaps over the course of the day is a normal part of planning kid-friendly meals."
+            }
+        };
+
+        // Find mock match
+        function getMockMatch(text) {
+            const clean = text.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+            if (clean.includes("egg")) return MOCK_FOODS["egg"];
+            if (clean.includes("oatmeal") || clean.includes("oats")) return MOCK_FOODS["oatmeal"];
+            if (clean.includes("banana")) return MOCK_FOODS["banana"];
+            return null;
+        }
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkHealth();
+            restoreSession();
+        });
+
+        // Health check logic
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                if (data.status === 'ok') {
+                    healthDot.className = 'health-dot live';
+                    healthText.innerText = 'Connected';
+                } else {
+                    healthDot.className = 'health-dot';
+                    healthText.innerText = 'Degraded State';
+                }
+            } catch (error) {
+                healthDot.className = 'health-dot';
+                healthText.innerText = 'Disconnected';
+            }
+        }
+
+        // Restore Session from LocalStorage
+        async function restoreSession() {
+            const activeSessionId = localStorage.getItem('growwell_session_id');
+            if (activeSessionId) {
+                if (activeSessionId === 'mock-session-123') {
+                    const mockData = JSON.parse(localStorage.getItem('growwell_mock_data') || '{"meals": [], "nutrients": {}, "gaps": []}');
+                    const session = {
+                        session_id: 'mock-session-123',
+                        meals: mockData.meals.map(m => ({ description: m }))
+                    };
+                    const gapsData = { gaps: mockData.gaps };
+                    updateSessionUI(session, gapsData);
+                    return;
+                }
+
+                try {
+                    const sessionResponse = await fetch(`${API_BASE}/session/${activeSessionId}`);
+                    const gapsResponse = await fetch(`${API_BASE}/session/${activeSessionId}/gaps`);
+                    
+                    if (sessionResponse.ok && gapsResponse.ok) {
+                        const session = await sessionResponse.json();
+                        const gapsData = await gapsResponse.json();
+                        updateSessionUI(session, gapsData);
+                    } else {
+                        // Clear invalid session
+                        localStorage.removeItem('growwell_session_id');
+                    }
+                } catch (error) {
+                    console.error("Error restoring session:", error);
+                }
+            }
+        }
+
+        // Submit Meal
+        mealForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Set loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> <span>Analyzing...</span>';
+            warningContainer.className = 'hidden';
+            warningContainer.innerText = '';
+
+            const description = mealDescription.value;
+            const age = parseInt(childAge.value);
+            const sessionId = localStorage.getItem('growwell_session_id');
+
+            // If Sandbox checkbox is active, or if API keys/model quota fails, use local mock simulation
+            const useSandbox = sandboxMode.checked;
+
+            if (useSandbox) {
+                runMockSimulation(description);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/analyse`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        meal_description: description,
+                        child_age_years: age,
+                        session_id: sessionId
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || "Server failed to process analysis");
+                }
+
+                const data = await response.json();
+
+                // Save session ID if returned
+                if (data.session_id) {
+                    localStorage.setItem('growwell_session_id', data.session_id);
+                }
+
+                // Save recommendations / summary locally to persist on reload
+                if (data.summary || data.tips) {
+                    localStorage.setItem('growwell_last_summary', data.summary || '');
+                    localStorage.setItem('growwell_last_tips', JSON.stringify(data.tips || []));
+                    localStorage.setItem('growwell_last_encouragement', data.encouragement || '');
+                }
+
+                // Render warnings if present
+                if (data.warnings && data.warnings.length > 0) {
+                    warningContainer.innerHTML = data.warnings.map(w => `<div>⚡ ${w}</div>`).join('');
+                    warningContainer.className = 'warning-card';
+                }
+
+                // Retrieve updated session gaps/history
+                await restoreSession();
+
+                // Clear textarea
+                mealDescription.value = '';
+
+            } catch (error) {
+                // If API quota fails (Resource Exhausted 429), check if we can fall back to sandbox matches!
+                const matchedMock = getMockMatch(description);
+                if (matchedMock) {
+                    warningContainer.innerHTML = `
+                        <div style="font-weight: 700; margin-bottom: 0.25rem;">⚠️ API Quota Limit Reached (Free Tier 20-req limit)</div>
+                        <div>Successfully fell back to **Demo Sandbox Mode** to analyze your meal of <strong>"${matchedMock.name}"</strong>.</div>
+                    `;
+                    warningContainer.className = 'warning-card';
+                    runMockSimulation(description);
+                } else {
+                    warningContainer.innerText = `⚠ Error: ${error.message}. Try: 'egg' or 'oatmeal' in Sandbox Mode.`;
+                    warningContainer.className = 'warning-card';
+                }
+            } finally {
+                // Restore button state
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Analyse Meal';
+            }
+        });
+
+        // Run Mock Sandbox mode Simulation
+        function runMockSimulation(description) {
+            const matchedMock = getMockMatch(description) || MOCK_FOODS["egg"]; // Default to egg if no match
+            
+            // Get or initialize mock data
+            let mockData = JSON.parse(localStorage.getItem('growwell_mock_data') || '{"meals": [], "nutrients": {}, "gaps": []}');
+            if (!mockData.nutrients || Object.keys(mockData.nutrients).length === 0) {
+                mockData.nutrients = { protein_g: 0, iron_mg: 0, calcium_mg: 0, vitamin_d_mcg: 0, fiber_g: 0 };
+            }
+
+            // Add meal
+            mockData.meals.push(description);
+
+            // Accumulate nutrients
+            for (const key in mockData.nutrients) {
+                mockData.nutrients[key] += matchedMock.nutrients[key] || 0;
+            }
+
+            // Recalculate gaps
+            mockData.gaps = Object.keys(RDA_TARGETS).map(key => {
+                const actual = mockData.nutrients[key];
+                const target = RDA_TARGETS[key];
+                const pct_met = (actual / target) * 100;
+                let status = 'critical';
+                if (pct_met >= 80) status = 'ok';
+                else if (pct_met >= 40) status = 'low';
+
+                return {
+                    nutrient: key,
+                    status: status,
+                    pct_met: pct_met,
+                    actual: actual,
+                    target: target
+                };
+            });
+
+            // Persist locally
+            localStorage.setItem('growwell_session_id', 'mock-session-123');
+            localStorage.setItem('growwell_mock_data', JSON.stringify(mockData));
+            localStorage.setItem('growwell_last_summary', matchedMock.summary);
+            localStorage.setItem('growwell_last_tips', JSON.stringify(matchedMock.tips));
+            localStorage.setItem('growwell_last_encouragement', matchedMock.encouragement);
+
+            // Restore UI
+            restoreSession();
+            mealDescription.value = '';
+
+            // Restore button state
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Analyse Meal';
+        }
+
+        // Update UI based on DailySession data and gaps response
+        function updateSessionUI(session, gapsData) {
+            // Show session header
+            sessionInfo.className = 'session-info';
+            sessionIdDisplay.innerText = session.session_id;
+
+            // Render Nutrient grid
+            dashboardPlaceholder.className = 'hidden';
+            nutrientGrid.className = 'nutrient-grid';
+            nutrientGrid.innerHTML = '';
+
+            // Calculate gaps
+            const gaps = gapsData.gaps || [];
+            gaps.forEach(gap => {
+                const card = document.createElement('div');
+                card.className = 'nutrient-card';
+                
+                // Format names cleanly
+                const nutrientCleanName = gap.nutrient.replace('_g', '').replace('_mg', '').replace('_mcg', '').replace('_', ' ');
+
+                card.innerHTML = `
+                    <div class="nutrient-header">
+                        <span class="nutrient-name">${nutrientCleanName}</span>
+                        <span class="status-badge ${gap.status}">${gap.status}</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar ${gap.status}" style="width: ${Math.min(gap.pct_met, 100)}%"></div>
+                    </div>
+                    <div class="nutrient-details">
+                        <span>${gap.pct_met.toFixed(0)}% met</span>
+                        <span>${gap.actual.toFixed(1)} / ${gap.target.toFixed(1)}</span>
+                    </div>
+                `;
+                nutrientGrid.appendChild(card);
+            });
+
+            // Render Timeline meals
+            if (session.meals && session.meals.length > 0) {
+                // If there's at least one meal, show the timeline and grey divider
+                timelineCard.className = 'timeline-card';
+                timelineDivider.className = '';
+                timelineList.innerHTML = '';
+                session.meals.forEach((m, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'timeline-item';
+                    item.innerHTML = `
+                        <span class="timeline-item-desc">${m.description}</span>
+                        <span class="timeline-item-meta">Meal #${idx + 1}</span>
+                    `;
+                    timelineList.appendChild(item);
+                });
+
+                // Show advice cards using saved local storage tips
+                const lastSummary = localStorage.getItem('growwell_last_summary');
+                const lastTipsRaw = localStorage.getItem('growwell_last_tips');
+                const lastEncouragement = localStorage.getItem('growwell_last_encouragement');
+
+                if (lastSummary || lastTipsRaw) {
+                    const lastTips = JSON.parse(lastTipsRaw || '[]');
+                    adviceCard.className = 'advice-card';
+                    adviceSummary.innerText = lastSummary || "Meal guidance & recommendations:";
+                    tipsList.innerHTML = lastTips.map(tip => `<li>${tip}</li>`).join('');
+                    encouragementText.innerText = lastEncouragement || "";
+                } else {
+                    adviceCard.className = 'hidden';
+                }
+            } else {
+                timelineCard.className = 'hidden';
+                timelineDivider.className = 'hidden';
+                adviceCard.className = 'hidden';
+            }
+        }
+
+        // Reset Day
+        function resetSession() {
+            localStorage.removeItem('growwell_session_id');
+            localStorage.removeItem('growwell_mock_data');
+            localStorage.removeItem('growwell_last_summary');
+            localStorage.removeItem('growwell_last_tips');
+            localStorage.removeItem('growwell_last_encouragement');
+            sessionInfo.className = 'hidden';
+            dashboardPlaceholder.className = 'placeholder-text';
+            nutrientGrid.className = 'hidden';
+            adviceCard.className = 'hidden';
+            timelineCard.className = 'hidden';
+            timelineDivider.className = 'hidden';
+            warningContainer.className = 'hidden';
+        }
+    </script>
+</body>
+</html>
