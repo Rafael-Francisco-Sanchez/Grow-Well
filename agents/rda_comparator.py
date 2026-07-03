@@ -39,11 +39,23 @@ SKILL = SkillDefinition(
 # Maps NutrientTotals field name → (display_name, unit_label)
 # Add a row here when extending with new nutrients.
 _NUTRIENT_MAP: dict[str, tuple[str, str]] = {
-    "protein_g":     ("protein",   "g"),
-    "iron_mg":       ("iron",      "mg"),
-    "calcium_mg":    ("calcium",   "mg"),
-    "vitamin_d_mcg": ("vitamin_d", "mcg"),   # Fix 5
-    "fiber_g":       ("fiber",     "g"),      # Fix 5
+    "protein_g":        ("protein",        "g"),
+    "fats_g":           ("fats",           "g"),
+    "carbohydrates_g":  ("carbohydrates",  "g"),
+    "fiber_g":          ("fiber",          "g"),
+    "vitamin_a_mcg":    ("vitamin_a",      "mcg"),
+    "vitamin_b6_mg":    ("vitamin_b6",     "mg"),
+    "vitamin_b12_mcg":  ("vitamin_b12",    "mcg"),
+    "vitamin_c_mg":     ("vitamin_c",      "mg"),
+    "vitamin_d_mcg":    ("vitamin_d",      "mcg"),
+    "vitamin_e_mg":     ("vitamin_e",      "mg"),
+    "vitamin_k_mcg":    ("vitamin_k",      "mcg"),
+    "calcium_mg":       ("calcium",        "mg"),
+    "magnesium_mg":     ("magnesium",      "mg"),
+    "potassium_mg":     ("potassium",      "mg"),
+    "iron_mg":          ("iron",           "mg"),
+    "zinc_mg":          ("zinc",           "mg"),
+    "iodine_mcg":       ("iodine",         "mcg"),
 }
 
 

@@ -153,9 +153,84 @@ class MealParserAgent(BaseAgent):
             KillSwitch.record_success()
             return data
         except json.JSONDecodeError as exc:
-            KillSwitch.record_failure()
             logger.warning("MealParserAgent JSON parse error: %s", exc)
+
+            fallback_items = self._fallback_parse_simple_meal(text)
+            if fallback_items:
+                logger.info(
+                    "MealParserAgent fallback parser recovered %d items",
+                    len(fallback_items),
+                )
+                return fallback_items
+
+            KillSwitch.record_failure()
             return []
+
+    def _fallback_parse_simple_meal(self, text: str) -> list[dict[str, Any]]:
+        """Simple rule-based fallback when LLM JSON parsing fails."""
+        import re
+
+        default_units = {
+            "milk": "cup",
+            "juice": "cup",
+            "water": "cup",
+            "rice": "cup",
+            "brown rice": "cup",
+            "oatmeal": "cup",
+            "chicken": "serving",
+            "chicken breast": "serving",
+            "broccoli": "serving",
+            "banana": "piece",
+            "apple": "piece",
+            "egg": "piece",
+            "toast": "slice",
+            "bread": "slice",
+            "yogurt": "cup",
+            "peanut butter": "tablespoon",
+        }
+
+        cleaned = text.lower()
+
+        known_food_terms = {
+            "milk", "juice", "water", "rice", "brown rice", "oatmeal",
+            "chicken", "chicken breast", "broccoli", "banana", "apple",
+            "egg", "toast", "bread", "yogurt", "peanut butter",
+        }
+
+        if not any(term in cleaned for term in known_food_terms):
+            return []
+
+        parts = re.split(r",| and | with |\+", cleaned)
+
+        items = []
+
+        for part in parts:
+            name = part.strip()
+            if not name:
+                continue
+
+            name = re.sub(
+                r"\b(a|an|one|half|cup|glass|slice|piece|serving|of|grilled|steamed|boiled|fried|baked)\b",
+                "",
+                name,
+            ).strip()
+
+            name = re.sub(r"\s+", " ", name)
+
+            if not name:
+                continue
+
+            unit = default_units.get(name, "serving")
+
+            items.append({
+                "name": name,
+                "raw_quantity": 1.0,
+                "unit": unit,
+                "prep_method": None,
+                "confidence": 0.55,
+            })
+
+        return items
 
     def _validate_items(self, raw_items: list[dict[str, Any]]) -> list[ParsedItem]:
         """Validate raw LLM dicts against ParsedItem; drop malformed ones silently."""

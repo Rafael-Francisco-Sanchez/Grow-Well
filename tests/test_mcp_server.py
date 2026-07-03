@@ -210,7 +210,7 @@ class TestParseNutrients:
         ]}
         result = _parse_nutrients(food_detail)
         assert result["protein_g"] == pytest.approx(5.0)
-        assert len(result) == 5   # only the 5 MVP nutrients
+        assert len(result) == 17   # only the 17 GrowWell nutrients
 
 
 # ---------------------------------------------------------------------------

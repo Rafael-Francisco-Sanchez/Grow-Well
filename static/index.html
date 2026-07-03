@@ -268,15 +268,46 @@
 
         /* Progress bars */
         .nutrient-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .cards-grid {
             display: grid;
             grid-template-columns: 1fr;
             gap: 1rem;
         }
 
         @media (min-width: 600px) {
-            .nutrient-grid {
+            .cards-grid {
                 grid-template-columns: 1fr 1fr;
             }
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subsection-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
         }
 
         .nutrient-card {
@@ -606,17 +637,55 @@
         // Targets for 5-10 age band (default mock RDA reference targets)
         const RDA_TARGETS = {
             protein_g: 19.0,
-            iron_mg: 10.0,
-            calcium_mg: 1000.0,
+            fats_g: 50.0,
+            carbohydrates_g: 130.0,
+            fiber_g: 25.0,
+            vitamin_a_mcg: 400.0,
+            vitamin_b6_mg: 0.6,
+            vitamin_b12_mcg: 1.2,
+            vitamin_c_mg: 25.0,
             vitamin_d_mcg: 15.0,
-            fiber_g: 25.0
+            vitamin_e_mg: 7.0,
+            vitamin_k_mcg: 55.0,
+            calcium_mg: 1000.0,
+            magnesium_mg: 130.0,
+            potassium_mg: 2300.0,
+            iron_mg: 10.0,
+            zinc_mg: 5.0,
+            iodine_mcg: 90.0
+        };
+
+        // Food recommendations dictionary for sandbox mode
+        const DYNAMIC_FOOD_RECOMMENDATIONS = {
+            "protein": "Add Greek yogurt, a boiled egg, or lean chicken breast.",
+            "fats": "Add healthy fats like avocado slices, butter, or a splash of olive oil.",
+            "carbohydrates": "Incorporate whole grain bread, brown rice, or sweet potato.",
+            "fiber": "Add fiber-rich options like oats, beans, chia seeds, or fresh berries.",
+            "vitamin_a": "Offer carrots, sweet potatoes, or spinach.",
+            "vitamin_b6": "Add bananas, chickpeas, or potatoes.",
+            "vitamin_b12": "Include tuna, beef, cheese, or eggs.",
+            "vitamin_c": "Offer orange slices, strawberries, or red bell peppers.",
+            "vitamin_d": "Add eggs, salmon, or vitamin D-fortified milk.",
+            "vitamin_e": "Incorporate sunflower seeds, almonds, or avocado.",
+            "vitamin_k": "Offer broccoli, kale, or kiwi.",
+            "calcium": "Offer a cup of milk, cheese cubes, or yogurt.",
+            "magnesium": "Add spinach, almonds, or black beans.",
+            "potassium": "Include banana, orange juice, or potatoes.",
+            "iron": "Incorporate lentils, spinach, or pumpkin seeds.",
+            "zinc": "Add beef, poultry, or pumpkin seeds.",
+            "iodine": "Use iodized salt or offer fish like cod or tuna."
         };
 
         // Mock items for local sandbox testing
         const MOCK_FOODS = {
             "egg": {
                 name: "boiled egg",
-                nutrients: { protein_g: 6.3, iron_mg: 0.9, calcium_mg: 28.0, vitamin_d_mcg: 1.1, fiber_g: 0.0 },
+                nutrients: {
+                    protein_g: 6.3, fats_g: 5.0, carbohydrates_g: 0.4, fiber_g: 0.0,
+                    vitamin_a_mcg: 80.0, vitamin_b6_mg: 0.1, vitamin_b12_mcg: 0.6, vitamin_c_mg: 0.0,
+                    vitamin_d_mcg: 1.1, vitamin_e_mg: 0.5, vitamin_k_mcg: 0.1,
+                    calcium_mg: 28.0, magnesium_mg: 6.0, potassium_mg: 69.0, iron_mg: 0.9, zinc_mg: 0.6, iodine_mcg: 24.0
+                },
                 summary: "An egg is a wonderful source of high-quality protein and vitamin D!",
                 tips: [
                     "Serve the egg with a slice of whole-grain toast to add fiber.",
@@ -627,7 +696,12 @@
             },
             "oatmeal": {
                 name: "half a cup of oatmeal and a banana",
-                nutrients: { protein_g: 7.1, iron_mg: 1.9, calcium_mg: 36.5, vitamin_d_mcg: 0.0, fiber_g: 11.9 },
+                nutrients: {
+                    protein_g: 7.1, fats_g: 4.5, carbohydrates_g: 32.0, fiber_g: 11.9,
+                    vitamin_a_mcg: 30.0, vitamin_b6_mg: 0.2, vitamin_b12_mcg: 0.0, vitamin_c_mg: 4.0,
+                    vitamin_d_mcg: 0.0, vitamin_e_mg: 0.6, vitamin_k_mcg: 0.5,
+                    calcium_mg: 36.5, magnesium_mg: 55.0, potassium_mg: 350.0, iron_mg: 1.9, zinc_mg: 1.2, iodine_mcg: 5.0
+                },
                 summary: "We analyzed your child's meal and found some nutrient gaps to address.",
                 tips: [
                     "Add a boiled egg to breakfast for extra protein.",
@@ -638,7 +712,12 @@
             },
             "banana": {
                 name: "a banana",
-                nutrients: { protein_g: 3.9, iron_mg: 1.1, calcium_mg: 22.0, vitamin_d_mcg: 0.0, fiber_g: 9.9 },
+                nutrients: {
+                    protein_g: 3.9, fats_g: 0.4, carbohydrates_g: 23.0, fiber_g: 9.9,
+                    vitamin_a_mcg: 10.0, vitamin_b6_mg: 0.4, vitamin_b12_mcg: 0.0, vitamin_c_mg: 10.0,
+                    vitamin_d_mcg: 0.0, vitamin_e_mg: 0.1, vitamin_k_mcg: 0.5,
+                    calcium_mg: 22.0, magnesium_mg: 32.0, potassium_mg: 420.0, iron_mg: 1.1, zinc_mg: 0.2, iodine_mcg: 1.0
+                },
                 summary: "Bananas are a great energy booster, but this meal has significant nutrient gaps.",
                 tips: [
                     "Pair bananas with peanut butter to add protein and healthy fats.",
@@ -806,29 +885,38 @@
             
             // Get or initialize mock data
             let mockData = JSON.parse(localStorage.getItem('growwell_mock_data') || '{"meals": [], "nutrients": {}, "gaps": []}');
-            if (!mockData.nutrients || Object.keys(mockData.nutrients).length === 0) {
-                mockData.nutrients = { protein_g: 0, iron_mg: 0, calcium_mg: 0, vitamin_d_mcg: 0, fiber_g: 0 };
+            if (!mockData.nutrients) {
+                mockData.nutrients = {};
             }
+            // Ensure all target nutrients are initialized
+            Object.keys(RDA_TARGETS).forEach(key => {
+                if (mockData.nutrients[key] === undefined) {
+                    mockData.nutrients[key] = 0.0;
+                }
+            });
 
             // Add meal
             mockData.meals.push(description);
 
             // Accumulate nutrients
-            for (const key in mockData.nutrients) {
-                mockData.nutrients[key] += matchedMock.nutrients[key] || 0;
-            }
+            Object.keys(RDA_TARGETS).forEach(key => {
+                mockData.nutrients[key] += matchedMock.nutrients[key] || 0.0;
+            });
 
             // Recalculate gaps
             mockData.gaps = Object.keys(RDA_TARGETS).map(key => {
-                const actual = mockData.nutrients[key];
+                const actual = mockData.nutrients[key] || 0.0;
                 const target = RDA_TARGETS[key];
                 const pct_met = (actual / target) * 100;
                 let status = 'critical';
                 if (pct_met >= 80) status = 'ok';
                 else if (pct_met >= 40) status = 'low';
 
+                // Normalize key to match Display Name (e.g. protein_g -> protein)
+                const cleanKey = key.replace('_g', '').replace('_mg', '').replace('_mcg', '');
+
                 return {
-                    nutrient: key,
+                    nutrient: cleanKey,
                     status: status,
                     pct_met: pct_met,
                     actual: actual,
@@ -836,11 +924,50 @@
                 };
             });
 
+            // Find the most critical gap in each category for dynamic tips
+            const macroKeys = ['protein', 'fats', 'carbohydrates', 'fiber'];
+            const vitaminKeys = ['vitamin_a', 'vitamin_b6', 'vitamin_b12', 'vitamin_c', 'vitamin_d', 'vitamin_e', 'vitamin_k'];
+            const mineralKeys = ['calcium', 'magnesium', 'potassium', 'iron', 'zinc', 'iodine'];
+
+            let criticalMacro = null;
+            let criticalVitamin = null;
+            let criticalMineral = null;
+
+            mockData.gaps.forEach(gap => {
+                if (gap.status !== 'ok') {
+                    if (macroKeys.includes(gap.nutrient)) {
+                        if (!criticalMacro || gap.pct_met < criticalMacro.pct_met) criticalMacro = gap;
+                    } else if (vitaminKeys.includes(gap.nutrient)) {
+                        if (!criticalVitamin || gap.pct_met < criticalVitamin.pct_met) criticalVitamin = gap;
+                    } else if (mineralKeys.includes(gap.nutrient)) {
+                        if (!criticalMineral || gap.pct_met < criticalMineral.pct_met) criticalMineral = gap;
+                    }
+                }
+            });
+
+            // Generate category-aligned tips
+            const dynamicTips = [];
+            if (criticalMacro) {
+                const rec = DYNAMIC_FOOD_RECOMMENDATIONS[criticalMacro.nutrient];
+                dynamicTips.push(`<strong>Macronutrients (${criticalMacro.nutrient}):</strong> ${rec}`);
+            }
+            if (criticalVitamin) {
+                const rec = DYNAMIC_FOOD_RECOMMENDATIONS[criticalVitamin.nutrient];
+                dynamicTips.push(`<strong>Vitamins (${criticalVitamin.nutrient.replace('_', ' ')}):</strong> ${rec}`);
+            }
+            if (criticalMineral) {
+                const rec = DYNAMIC_FOOD_RECOMMENDATIONS[criticalMineral.nutrient];
+                dynamicTips.push(`<strong>Minerals (${criticalMineral.nutrient}):</strong> ${rec}`);
+            }
+
+            // Fallback to static mock tips if no gaps
+            const finalTips = dynamicTips.length > 0 ? dynamicTips : matchedMock.tips;
+
             // Persist locally
             localStorage.setItem('growwell_session_id', 'mock-session-123');
             localStorage.setItem('growwell_mock_data', JSON.stringify(mockData));
             localStorage.setItem('growwell_last_summary', matchedMock.summary);
-            localStorage.setItem('growwell_last_tips', JSON.stringify(matchedMock.tips));
+            localStorage.setItem('growwell_last_tips', JSON.stringify(finalTips));
             localStorage.setItem('growwell_last_encouragement', matchedMock.encouragement);
 
             // Restore UI
@@ -861,7 +988,52 @@
             // Render Nutrient grid
             dashboardPlaceholder.className = 'hidden';
             nutrientGrid.className = 'nutrient-grid';
-            nutrientGrid.innerHTML = '';
+            
+            // Build the categorized structure
+            nutrientGrid.innerHTML = `
+                <div class="nutrient-section">
+                    <div class="section-title">🥩 Macronutrients</div>
+                    <div class="cards-grid" id="macroGrid"></div>
+                </div>
+                <div class="nutrient-section" style="margin-top: 1.5rem;">
+                    <div class="section-title">🧪 Micronutrients</div>
+                    <div style="margin-top: 1rem; border-left: 2px solid var(--border); padding-left: 1rem;">
+                        <div class="subsection-title">🌿 Vitamins</div>
+                        <div class="cards-grid" id="vitaminsGrid"></div>
+                        
+                        <div class="subsection-title" style="margin-top: 1.5rem;">💎 Minerals</div>
+                        <div class="cards-grid" id="mineralsGrid"></div>
+                    </div>
+                </div>
+            `;
+
+            const macroGrid = document.getElementById('macroGrid');
+            const vitaminsGrid = document.getElementById('vitaminsGrid');
+            const mineralsGrid = document.getElementById('mineralsGrid');
+
+            const cleanNameMap = {
+                "protein": "Protein",
+                "fats": "Fats",
+                "carbohydrates": "Carbohydrates",
+                "fiber": "Fiber",
+                "vitamin_a": "Vitamin A",
+                "vitamin_b6": "Vitamin B6",
+                "vitamin_b12": "Vitamin B12",
+                "vitamin_c": "Vitamin C",
+                "vitamin_d": "Vitamin D",
+                "vitamin_e": "Vitamin E",
+                "vitamin_k": "Vitamin K",
+                "calcium": "Calcium",
+                "magnesium": "Magnesium",
+                "potassium": "Potassium",
+                "iron": "Iron",
+                "zinc": "Zinc",
+                "iodine": "Iodine"
+            };
+
+            const macroKeys = ['protein', 'fats', 'carbohydrates', 'fiber'];
+            const vitaminKeys = ['vitamin_a', 'vitamin_b6', 'vitamin_b12', 'vitamin_c', 'vitamin_d', 'vitamin_e', 'vitamin_k'];
+            const mineralKeys = ['calcium', 'magnesium', 'potassium', 'iron', 'zinc', 'iodine'];
 
             // Calculate gaps
             const gaps = gapsData.gaps || [];
@@ -869,12 +1041,11 @@
                 const card = document.createElement('div');
                 card.className = 'nutrient-card';
                 
-                // Format names cleanly
-                const nutrientCleanName = gap.nutrient.replace('_g', '').replace('_mg', '').replace('_mcg', '').replace('_', ' ');
+                const displayName = cleanNameMap[gap.nutrient] || gap.nutrient.replace('_', ' ');
 
                 card.innerHTML = `
                     <div class="nutrient-header">
-                        <span class="nutrient-name">${nutrientCleanName}</span>
+                        <span class="nutrient-name">${displayName}</span>
                         <span class="status-badge ${gap.status}">${gap.status}</span>
                     </div>
                     <div class="progress-container">
@@ -885,7 +1056,14 @@
                         <span>${gap.actual.toFixed(1)} / ${gap.target.toFixed(1)}</span>
                     </div>
                 `;
-                nutrientGrid.appendChild(card);
+
+                if (macroKeys.includes(gap.nutrient)) {
+                    macroGrid.appendChild(card);
+                } else if (vitaminKeys.includes(gap.nutrient)) {
+                    vitaminsGrid.appendChild(card);
+                } else if (mineralKeys.includes(gap.nutrient)) {
+                    mineralsGrid.appendChild(card);
+                }
             });
 
             // Render Timeline meals

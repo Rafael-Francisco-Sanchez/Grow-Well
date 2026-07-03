@@ -80,11 +80,9 @@ class NutritionCalculatorAgent(BaseAgent):
         self._log_start(item_count=len(items))
 
         totals: dict[str, float] = {
-            "protein_g":     0.0,
-            "iron_mg":       0.0,
-            "calcium_mg":    0.0,
-            "vitamin_d_mcg": 0.0,   # Fix 5
-            "fiber_g":       0.0,   # Fix 5
+            field: 0.0
+            for field in NutrientTotals.zero().model_dump()
+            if field != "warnings"
         }
         warnings: list[str] = []
 

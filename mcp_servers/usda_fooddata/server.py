@@ -45,13 +45,25 @@ _RETRY_BACKOFF_BASE = 1.0   # seconds; doubled each attempt (1s, 2s, 4s)
 _DATA_TYPES = ["Foundation", "SR Legacy", "Survey (FNDDS)"]
 
 
-# USDA numeric nutrient IDs for the MVP nutrients.
+# USDA numeric nutrient IDs for the GrowWell nutrients.
 _NUTRIENT_ID_MAP: dict[int, str] = {
-    1003: "protein_g",    # Protein
-    1089: "iron_mg",      # Iron, Fe
-    1087: "calcium_mg",   # Calcium, Ca
-    1114: "vitamin_d_mcg", # Vitamin D (D2 + D3)
-    1079: "fiber_g",      # Fiber, total dietary
+    1003: "protein_g",       # Protein
+    1004: "fats_g",          # Total lipid (fat)
+    1005: "carbohydrates_g", # Carbohydrate, by difference
+    1079: "fiber_g",         # Fiber, total dietary
+    1106: "vitamin_a_mcg",   # Vitamin A, RAE
+    1175: "vitamin_b6_mg",   # Vitamin B-6
+    1178: "vitamin_b12_mcg", # Vitamin B-12
+    1162: "vitamin_c_mg",    # Vitamin C, total ascorbic acid
+    1114: "vitamin_d_mcg",   # Vitamin D (D2 + D3)
+    1109: "vitamin_e_mg",    # Vitamin E (alpha-tocopherol)
+    1185: "vitamin_k_mcg",   # Vitamin K (phylloquinone)
+    1087: "calcium_mg",      # Calcium, Ca
+    1091: "magnesium_mg",    # Magnesium, Mg
+    1093: "potassium_mg",    # Potassium, K
+    1089: "iron_mg",         # Iron, Fe
+    1095: "zinc_mg",         # Zinc, Zn
+    1184: "iodine_mcg",      # Iodine, I (place holder)
 }
 
 # ---------------------------------------------------------------------------

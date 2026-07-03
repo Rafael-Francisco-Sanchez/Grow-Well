@@ -137,13 +137,7 @@ async def get_daily_gaps(session_id: str) -> dict:
         "session_id":       session.session_id,
         "meal_count":       session.meal_count,
         "child_age_years":  session.child_age_years,
-        "daily_totals": {
-            "protein_g":     session.daily_totals.protein_g,
-            "iron_mg":       session.daily_totals.iron_mg,
-            "calcium_mg":    session.daily_totals.calcium_mg,
-            "vitamin_d_mcg": session.daily_totals.vitamin_d_mcg,
-            "fiber_g":       session.daily_totals.fiber_g,
-        },
+        "daily_totals":     session.daily_totals.model_dump(),
         "gaps": [
             {
                 "nutrient": g.nutrient,

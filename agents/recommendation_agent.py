@@ -61,7 +61,7 @@ STRICT RULES:
 
 Output schema (one object per gap addressed, omit OK nutrients):
 [{
-  "nutrient":   "<protein|iron|calcium|vitamin_d|fiber>",
+  "nutrient":   "<protein|fats|carbohydrates|fiber|vitamin_a|vitamin_b6|vitamin_b12|vitamin_c|vitamin_d|vitamin_e|vitamin_k|calcium|magnesium|potassium|iron|zinc|iodine>",
   "suggestion": "<one practical food suggestion, max 25 words>",
   "priority":   <1 for CRITICAL, 2 for LOW>,
   "gap_status": "<critical|low>"
@@ -70,11 +70,23 @@ Output schema (one object per gap addressed, omit OK nutrients):
 Sort output by priority ascending (CRITICAL first).
 
 Food sources reference:
-  protein   - chicken, eggs, lentils, cheese, Greek yoghurt, peanut butter
-  iron      - lentils, spinach, fortified cereal, lean beef, tofu, pumpkin seeds
-  calcium   - milk, yoghurt, cheese, fortified plant milk, sardines, broccoli
-  vitamin_d - tinned salmon, fortified milk, eggs, fortified cereal
-  fiber     - oats, beans, lentils, fruits with skin, wholegrain bread, vegetables
+  protein         - chicken, eggs, lentils, cheese, Greek yoghurt, peanut butter
+  fats            - olive oil, avocado, butter, nuts, eggs, whole milk, seeds
+  carbohydrates   - whole wheat bread, oats, sweet potatoes, brown rice, bananas, apples
+  fiber           - oats, beans, lentils, fruits with skin, wholegrain bread, vegetables
+  vitamin_a       - carrots, sweet potato, spinach, eggs, cantaloupe, red pepper
+  vitamin_b6      - bananas, poultry, beef, chickpeas, potatoes, fortified cereals
+  vitamin_b12     - beef, tuna, milk, yoghurt, cheese, eggs, fortified cereals
+  vitamin_c       - oranges, strawberries, bell peppers, broccoli, kiwi, tomatoes
+  vitamin_d       - tinned salmon, fortified milk, eggs, fortified cereal
+  vitamin_e       - sunflower seeds, almonds, spinach, peanut butter, avocado
+  vitamin_k       - spinach, kale, broccoli, Brussels sprouts, cabbage, kiwi
+  calcium         - milk, yoghurt, cheese, fortified plant milk, sardines, broccoli
+  magnesium       - spinach, pumpkin seeds, almonds, black beans, peanut butter, banana
+  potassium       - bananas, sweet potatoes, potatoes, spinach, yoghurt, oranges
+  iron            - lentils, spinach, fortified cereal, lean beef, tofu, pumpkin seeds
+  zinc            - beef, poultry, beans, pumpkin seeds, cheese, fortified cereals
+  iodine          - iodized salt, cod, yoghurt, milk, eggs, seaweed, tuna
 
 Example:
 Input: iron is CRITICAL (28%), calcium is LOW (65%), protein is OK
@@ -113,7 +125,24 @@ class RecommendationAgent(BaseAgent):
         """
         self._log_start(gap_count=len(gaps))
 
-        actionable = [g for g in gaps if g.status != NutrientStatus.OK]
+        macro_keys = {'protein', 'fats', 'carbohydrates', 'fiber'}
+        vitamin_keys = {'vitamin_a', 'vitamin_b6', 'vitamin_b12', 'vitamin_c', 'vitamin_d', 'vitamin_e', 'vitamin_k'}
+        mineral_keys = {'calcium', 'magnesium', 'potassium', 'iron', 'zinc', 'iodine'}
+
+        actionable: list[GapResult] = []
+
+        macro_gaps = [g for g in gaps if g.nutrient in macro_keys and g.status != NutrientStatus.OK]
+        if macro_gaps:
+            actionable.append(min(macro_gaps, key=lambda g: g.pct_met))
+
+        vitamin_gaps = [g for g in gaps if g.nutrient in vitamin_keys and g.status != NutrientStatus.OK]
+        if vitamin_gaps:
+            actionable.append(min(vitamin_gaps, key=lambda g: g.pct_met))
+
+        mineral_gaps = [g for g in gaps if g.nutrient in mineral_keys and g.status != NutrientStatus.OK]
+        if mineral_gaps:
+            actionable.append(min(mineral_gaps, key=lambda g: g.pct_met))
+
         if not actionable:
             self._log_done("all nutrients OK — no recommendations generated")
             return RecommendationOutput(recommendations=[], meal_context=meal_context)

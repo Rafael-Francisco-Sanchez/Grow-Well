@@ -104,11 +104,13 @@ class TestStatusClassification:
 
     def test_full_rda_all_ok(self, agent: RDAComparatorAgent) -> None:
         """Meeting exactly 100% of RDA should yield OK for all nutrients."""
-        # RDA for age 5-10: protein=19g, iron=10mg, calcium=1000mg, vit_d=15mcg, fiber=25g
         result = agent.run(
             nutrients=NutrientTotals(
-                protein_g=19.0, iron_mg=10.0, calcium_mg=1000.0,
-                vitamin_d_mcg=15.0, fiber_g=25.0,
+                protein_g=19.0, fats_g=50.0, carbohydrates_g=130.0, fiber_g=25.0,
+                vitamin_a_mcg=400.0, vitamin_b6_mg=0.6, vitamin_b12_mcg=1.2,
+                vitamin_c_mg=25.0, vitamin_d_mcg=15.0, vitamin_e_mg=7.0, vitamin_k_mcg=55.0,
+                calcium_mg=1000.0, magnesium_mg=130.0, potassium_mg=2300.0,
+                iron_mg=10.0, zinc_mg=5.0, iodine_mcg=90.0,
             ),
             child_age_years=5,
         )
@@ -154,16 +156,37 @@ class TestStatusClassification:
 
 
 class TestOutputCompleteness:
-    def test_always_returns_five_gaps(self, agent: RDAComparatorAgent) -> None:
-        """There should be exactly 5 gap results: protein, iron, calcium, vitamin_d, fiber."""
+    def test_always_returns_all_gaps(self, agent: RDAComparatorAgent) -> None:
+        """There should be exactly 17 gap results."""
         result = agent.run(
-            nutrients=NutrientTotals(protein_g=10.0, iron_mg=5.0, calcium_mg=500.0,
-                                     vitamin_d_mcg=5.0, fiber_g=10.0),
+            nutrients=NutrientTotals(
+                protein_g=10.0, fats_g=10.0, carbohydrates_g=50.0, fiber_g=10.0,
+                vitamin_a_mcg=100.0, vitamin_b6_mg=0.2, vitamin_b12_mcg=0.5,
+                vitamin_c_mg=10.0, vitamin_d_mcg=5.0, vitamin_e_mg=2.0, vitamin_k_mcg=10.0,
+                calcium_mg=500.0, magnesium_mg=50.0, potassium_mg=1000.0,
+                iron_mg=5.0, zinc_mg=2.0, iodine_mcg=30.0,
+            ),
             child_age_years=7,
         )
-        assert len(result.gaps) == 5
+        assert len(result.gaps) == 17
         nutrient_names = {g.nutrient for g in result.gaps}
-        assert nutrient_names == {"protein", "iron", "calcium", "vitamin_d", "fiber"}
+        assert "protein" in nutrient_names
+        assert "fats" in nutrient_names
+        assert "carbohydrates" in nutrient_names
+        assert "fiber" in nutrient_names
+        assert "vitamin_a" in nutrient_names
+        assert "vitamin_b6" in nutrient_names
+        assert "vitamin_b12" in nutrient_names
+        assert "vitamin_c" in nutrient_names
+        assert "vitamin_d" in nutrient_names
+        assert "vitamin_e" in nutrient_names
+        assert "vitamin_k" in nutrient_names
+        assert "calcium" in nutrient_names
+        assert "magnesium" in nutrient_names
+        assert "potassium" in nutrient_names
+        assert "iron" in nutrient_names
+        assert "zinc" in nutrient_names
+        assert "iodine" in nutrient_names
 
     def test_pct_met_is_rounded(self, agent: RDAComparatorAgent) -> None:
         """pct_met should be rounded to 2 decimal places."""

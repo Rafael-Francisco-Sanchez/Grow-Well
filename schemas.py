@@ -107,12 +107,24 @@ class NutrientTotals(BaseModel, frozen=True):
       vitamin_d_mcg  — micrograms of vitamin D  (Fix 5 — new)
       fiber_g        — grams of dietary fibre   (Fix 5 — new)
     """
-    protein_g:     float      = Field(..., ge=0.0)
-    iron_mg:       float      = Field(..., ge=0.0)
-    calcium_mg:    float      = Field(..., ge=0.0)
-    vitamin_d_mcg: float      = Field(default=0.0, ge=0.0)
-    fiber_g:       float      = Field(default=0.0, ge=0.0)
-    warnings:      List[str]  = Field(default_factory=list)
+    protein_g:        float      = Field(..., ge=0.0)
+    fats_g:           float      = Field(default=0.0, ge=0.0)
+    carbohydrates_g:  float      = Field(default=0.0, ge=0.0)
+    fiber_g:          float      = Field(default=0.0, ge=0.0)
+    vitamin_a_mcg:    float      = Field(default=0.0, ge=0.0)
+    vitamin_b6_mg:    float      = Field(default=0.0, ge=0.0)
+    vitamin_b12_mcg:  float      = Field(default=0.0, ge=0.0)
+    vitamin_c_mg:     float      = Field(default=0.0, ge=0.0)
+    vitamin_d_mcg:    float      = Field(default=0.0, ge=0.0)
+    vitamin_e_mg:     float      = Field(default=0.0, ge=0.0)
+    vitamin_k_mcg:    float      = Field(default=0.0, ge=0.0)
+    calcium_mg:       float      = Field(..., ge=0.0)
+    magnesium_mg:     float      = Field(default=0.0, ge=0.0)
+    potassium_mg:     float      = Field(default=0.0, ge=0.0)
+    iron_mg:          float      = Field(..., ge=0.0)
+    zinc_mg:          float      = Field(default=0.0, ge=0.0)
+    iodine_mcg:       float      = Field(default=0.0, ge=0.0)
+    warnings:         List[str]  = Field(default_factory=list)
 
     def add(self, other: "NutrientTotals") -> "NutrientTotals":
         """
@@ -120,28 +132,36 @@ class NutrientTotals(BaseModel, frozen=True):
 
         Used by DailySession to accumulate nutrients across multiple meals.
         Warnings from both operands are concatenated.
-
-        Example:
-            breakfast = NutrientTotals(protein_g=8, iron_mg=2, calcium_mg=300, ...)
-            lunch     = NutrientTotals(protein_g=15, iron_mg=4, calcium_mg=200, ...)
-            daily     = breakfast.add(lunch)
-            # daily.protein_g == 23, daily.iron_mg == 6, daily.calcium_mg == 500
         """
         return NutrientTotals(
-            protein_g=     round(self.protein_g     + other.protein_g,     3),
-            iron_mg=       round(self.iron_mg       + other.iron_mg,       3),
-            calcium_mg=    round(self.calcium_mg    + other.calcium_mg,    1),
-            vitamin_d_mcg= round(self.vitamin_d_mcg + other.vitamin_d_mcg, 2),
-            fiber_g=       round(self.fiber_g       + other.fiber_g,       2),
-            warnings=      self.warnings + other.warnings,
+            protein_g=        round(self.protein_g        + other.protein_g,        3),
+            fats_g=           round(self.fats_g           + other.fats_g,           3),
+            carbohydrates_g=  round(self.carbohydrates_g  + other.carbohydrates_g,  3),
+            fiber_g=          round(self.fiber_g          + other.fiber_g,          2),
+            vitamin_a_mcg=    round(self.vitamin_a_mcg    + other.vitamin_a_mcg,    2),
+            vitamin_b6_mg=    round(self.vitamin_b6_mg    + other.vitamin_b6_mg,    3),
+            vitamin_b12_mcg=  round(self.vitamin_b12_mcg  + other.vitamin_b12_mcg,  3),
+            vitamin_c_mg=     round(self.vitamin_c_mg     + other.vitamin_c_mg,     2),
+            vitamin_d_mcg=    round(self.vitamin_d_mcg    + other.vitamin_d_mcg,    2),
+            vitamin_e_mg=     round(self.vitamin_e_mg     + other.vitamin_e_mg,     2),
+            vitamin_k_mcg=    round(self.vitamin_k_mcg    + other.vitamin_k_mcg,    2),
+            calcium_mg=       round(self.calcium_mg       + other.calcium_mg,       1),
+            magnesium_mg=     round(self.magnesium_mg     + other.magnesium_mg,     1),
+            potassium_mg=     round(self.potassium_mg     + other.potassium_mg,     1),
+            iron_mg=          round(self.iron_mg          + other.iron_mg,          3),
+            zinc_mg=          round(self.zinc_mg          + other.zinc_mg,          2),
+            iodine_mcg=       round(self.iodine_mcg       + other.iodine_mcg,       2),
+            warnings=         self.warnings + other.warnings,
         )
 
     @classmethod
     def zero(cls) -> "NutrientTotals":
         """Return a zeroed NutrientTotals — the identity element for add()."""
         return cls(
-            protein_g=0.0, iron_mg=0.0, calcium_mg=0.0,
-            vitamin_d_mcg=0.0, fiber_g=0.0,
+            protein_g=0.0, fats_g=0.0, carbohydrates_g=0.0, fiber_g=0.0,
+            vitamin_a_mcg=0.0, vitamin_b6_mg=0.0, vitamin_b12_mcg=0.0,
+            vitamin_c_mg=0.0, vitamin_d_mcg=0.0, vitamin_e_mg=0.0, vitamin_k_mcg=0.0,
+            calcium_mg=0.0, magnesium_mg=0.0, potassium_mg=0.0, iron_mg=0.0, zinc_mg=0.0, iodine_mcg=0.0,
         )
 
 
