@@ -1,11 +1,31 @@
-# GrowWell 🌱
+# 🌱 GrowWell
 
-**AI-powered nutrition assistant for parents.**  
-Parse a natural-language meal description → get a nutrient gap analysis → receive child-friendly recommendations.
-Designed for children aged **2–10 years**.
+> **GrowWell helps busy parents understand whether their children receive balanced nutrition by combining natural language meal analysis, trusted nutrition data, and a multi-agent AI architecture.**
 
-Built with Google ADK, Gemini, and USDA FoodData Central as a multi-agent pipeline capstone.
+GrowWell is an AI-powered nutrition assistant for children aged **2–10 years**, built using **Google ADK, Gemini, MCP, FastAPI, and USDA FoodData Central**.
 
+---
+## Project Overview
+
+GrowWell enables parents to describe meals in natural language and receive an age-specific nutritional analysis. The system retrieves trusted nutrient data from USDA FoodData Central, compares intake against recommended daily nutrient targets, and presents easy-to-understand dashboards and guidance.
+
+---
+
+## Why GrowWell?
+
+Busy parents often struggle to know whether their children receive balanced nutrition throughout the day. GrowWell simplifies this process by analysing meals described in natural language, comparing nutrients against age-specific recommendations, and providing easy-to-understand nutrition insights.
+
+## Key Features
+
+- Natural language meal analysis
+- Multi-agent AI architecture
+- USDA FoodData Central integration through MCP
+- Daily nutrient tracking
+- Session-based meal history
+- Age-specific nutrient comparison
+- Parent-friendly nutrition guidance
+- FastAPI web application
+  
 ---
 
 ## Architecture
@@ -68,107 +88,114 @@ GrowWell has three independent protection layers:
 
 ---
 
-## Quick start
+       ## Quick start
+       
+       ### 1. Prerequisites
+       
+       - Python 3.11+
+       - A [Google AI Studio API key](https://aistudio.google.com/app/apikey) (Gemini)
+       - A [USDA FoodData Central API key](https://fdc.nal.usda.gov/api-key-signup.html) (free)
+       
+       ### 2. Install
+       
+       ```bash
+       git clone https://github.com/Rafael-Francisco-Sanchez/Grow-Well.git
+       cd Grow-Well
+       pip install -r requirements.txt
+       ```
+       
+       For a fully reproducible install (exact versions used during development):
+       
+       ```bash
+       pip install -r requirements-lock.txt
+       ```
+       
+       ### 3. Configure
+       
+       ```bash
+       cp .env.example .env
+       # Edit .env and set GOOGLE_API_KEY and USDA_API_KEY
+       ```
+       
+       ### 4. Run tests (no API keys needed)
+       
+       ```bash
+       pytest
+       ```
+       
+       Expected output: **273 passed**.
+       
+       ### 5. Run the console demo
+       
+       ```bash
+       # Meal 1 — iron-poor toddler breakfast
+       python main.py "half a cup of oatmeal with milk, a banana, and a glass of orange juice" --age 3
+       
+       # Meal 2 — calcium-poor school lunch
+       python main.py "two slices of whole wheat bread with peanut butter, an apple, and apple juice" --age 8
+       
+       # Meal 3 — well-balanced dinner
+       python main.py "a cup of brown rice, grilled chicken breast, steamed broccoli, and a glass of milk" --age 9
+       
+       # Run all three reference meals in sequence
+       python -m tests.fixtures
+       ```
+       
+       ### 6. Run the API server
 
-### 1. Prerequisites
+       ```bash
+       uvicorn main:app --reload
+        ```
 
-- Python 3.11+
-- A [Google AI Studio API key](https://aistudio.google.com/app/apikey) (Gemini)
-- A [USDA FoodData Central API key](https://fdc.nal.usda.gov/api-key-signup.html) (free)
+        **Web Application**
 
-### 2. Install
+        http://127.0.0.1:8000
 
-```bash
-git clone <repo-url>
-cd growwell
-pip install -r requirements.txt
-```
+        **API Documentation**
 
-For a fully reproducible install (exact versions used during development):
-
-```bash
-pip install -r requirements-lock.txt
-```
-
-### 3. Configure
-
-```bash
-cp .env.example .env
-# Edit .env and set GOOGLE_API_KEY and USDA_API_KEY
-```
-
-### 4. Run tests (no API keys needed)
-
-```bash
-pytest
-```
-
-Expected output: **271 passed**.
-
-### 5. Run the console demo
-
-```bash
-# Meal 1 — iron-poor toddler breakfast
-python main.py "half a cup of oatmeal with milk, a banana, and a glass of orange juice" --age 3
-
-# Meal 2 — calcium-poor school lunch
-python main.py "two slices of whole wheat bread with peanut butter, an apple, and apple juice" --age 8
-
-# Meal 3 — well-balanced dinner
-python main.py "a cup of brown rice, grilled chicken breast, steamed broccoli, and a glass of milk" --age 9
-
-# Run all three reference meals in sequence
-python -m tests.fixtures
-```
-
-### 6. Run the API server
-
-```bash
-uvicorn main:app --reload
-# → http://localhost:8000/docs
-```
-
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/analyse` | POST | Analyse a meal, optionally within a session |
-| `/session/{id}` | GET | Full daily session with running totals |
-| `/session/{id}/gaps` | GET | Daily gap analysis across all logged meals |
-| `/health` | GET | Pipeline status, circuit breaker state, tool registry |
-| `/admin/kill-switch` | POST | Engage/disengage the hard kill switch |
-| `/admin/reset-breaker` | POST | Manually reset the circuit breaker |
-
-POST `/analyse` — analyse a single meal:
-```json
-{
-  "meal_description": "half a cup of oatmeal and a banana",
-  "child_age_years": 5,
-  "session_id": null
-}
-```
-
-Pass the returned `session_id` on subsequent calls to accumulate meals across a day:
-
-```bash
-# Log breakfast
-curl -X POST /analyse -d '{"meal_description":"oatmeal and banana","child_age_years":5}'
-# → {"session_id": "abc123", "meal_id": "d4e5f6", ...}
-
-# Log lunch — pass session_id to accumulate
-curl -X POST /analyse -d '{"meal_description":"cheese sandwich","child_age_years":5,"session_id":"abc123"}'
-
-# Get daily gap analysis across all logged meals
-curl /session/abc123/gaps
-```
-
----
-
-## Developer tools
-
-**`tools/usda_tools.py`** — ADK `FunctionTool` wrappers for both USDA endpoints. Import `build_adk_tools()` when building an `LlmAgent` that needs direct USDA access.
-
-**`tools/registry.py`** — `ToolRegistry` maps tool names to callables. Use `ToolRegistry.override(name, mock_fn)` in tests to inject mocks without touching import paths.
-
-**`SKILL.md`** — AI assistant onboarding document. Contains the complete file map, hard constraints (age range, LLM roles, data grounding rules), extension guides, and the security model. Any AI coding assistant working on this codebase should read this file first.
+        http://127.0.0.1:8000/docs ```
+       
+       | Endpoint | Method | Purpose |
+       |---|---|---|
+       | `/analyse` | POST | Analyse a meal, optionally within a session |
+       | `/session/{id}` | GET | Full daily session with running totals |
+       | `/session/{id}/gaps` | GET | Daily gap analysis across all logged meals |
+       | `/health` | GET | Pipeline status, circuit breaker state, tool registry |
+       | `/admin/kill-switch` | POST | Engage/disengage the hard kill switch |
+       | `/admin/reset-breaker` | POST | Manually reset the circuit breaker |
+       
+       POST `/analyse` — analyse a single meal:
+       ```json
+       {
+         "meal_description": "half a cup of oatmeal and a banana",
+         "child_age_years": 5,
+         "session_id": null
+       }
+       ```
+       
+       Pass the returned `session_id` on subsequent calls to accumulate meals across a day:
+       
+       ```bash
+       # Log breakfast
+       curl -X POST /analyse -d '{"meal_description":"oatmeal and banana","child_age_years":5}'
+       # → {"session_id": "abc123", "meal_id": "d4e5f6", ...}
+       
+       # Log lunch — pass session_id to accumulate
+       curl -X POST /analyse -d '{"meal_description":"cheese sandwich","child_age_years":5,"session_id":"abc123"}'
+       
+       # Get daily gap analysis across all logged meals
+       curl /session/abc123/gaps
+       ```
+       
+       ---
+       
+       ## Developer tools
+       
+       **`tools/usda_tools.py`** — ADK `FunctionTool` wrappers for both USDA endpoints. Import `build_adk_tools()` when building an `LlmAgent` that needs direct USDA access.
+       
+       **`tools/registry.py`** — `ToolRegistry` maps tool names to callables. Use `ToolRegistry.override(name, mock_fn)` in tests to inject mocks without touching import paths.
+       
+       **`SKILL.md`** — AI assistant onboarding document. Contains the complete file map, hard constraints (age range, LLM roles, data grounding rules), extension guides, and the security model. Any AI coding assistant working on this codebase should read this file first.
 
 ---
 
@@ -262,6 +289,37 @@ Note: GrowWell supports children aged **2–10 years only**. The 2–4 band uses
 **Swap the LLM provider**: Each agent's `_call_llm` method is self-contained. Replace the `google.generativeai` calls with any provider SDK — the agent contracts (Pydantic in/out) don't change.
 
 **Add a UI**: `main.py` already exposes a FastAPI `POST /analyse` endpoint that returns `GrowWellResponse` as JSON. Point any frontend at it.
+
+---
+
+## Future Roadmap
+
+We envision GrowWell evolving into a comprehensive AI-powered nutrition companion for families. Planned enhancements include:
+
+- 📱 Native Android and iOS applications
+- 🎤 Voice-based meal logging
+- 📷 AI-powered meal image recognition
+- 📦 Barcode scanning for packaged foods
+- 🥗 Personalized meal planning based on nutrient gaps
+- ⚠️ Allergy-aware and dietary preference recommendations
+- 🌍 Multi-language support
+- ☁️ Cloud deployment with secure user accounts
+- 📈 Long-term nutrition tracking and progress reports
+- ⌚ Integration with wearable devices and pediatric health platforms
+  
+---
+
+## Team
+
+**GrowWell**
+
+- Sowmya Ravendran
+- Rafael Francisco Sanchez
+---
+
+## Acknowledgements
+
+Developed as part of the Google Agents Intensive Capstone under the Agent for Good track.
 
 ---
 
